@@ -15,10 +15,12 @@ public class ProgressBar
     {
         current += stepIncrement;
 
+        if (current > total) current = total; // cap at total
+
         int percent = (int)((double)current / total * 100);
+
         if (percent > 100) percent = 100;
 
-        // Only update if value changed
         if (percent != lastPercent)
         {
             lastPercent = percent;

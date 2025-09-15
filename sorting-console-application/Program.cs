@@ -29,7 +29,11 @@ class Program
         Console.WriteLine($"Using {algorithm}...");
 
         // Estimate total work (n log n)
-        int estimatedSteps = (int)(itemsArray.Length * Math.Log2(itemsArray.Length));
+        int estimatedSteps = algorithm switch
+        {
+            "bubblesort" => itemsArray.Length * itemsArray.Length, // O(n^2)
+            _ => (int)(itemsArray.Length * Math.Log2(itemsArray.Length))
+        };
 
         // Setup the progress bar + progress reporter
         var bar = new ProgressBar(estimatedSteps);
@@ -40,6 +44,7 @@ class Program
         {
             "mergesort" => new MergeSort(),
             "quicksort" => new QuickSort(),
+            "bubblesort" => new BubbleSort(),
             _ => new QuickSort() // default
         };
 
