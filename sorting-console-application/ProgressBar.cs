@@ -1,18 +1,43 @@
 namespace sorting_console_application;
 
-public static class ProgressBar
+public class ProgressBar
 {
-    // Porgress Bar
-    public static long steps = 0;
-    public static long totalSteps = 1;
+    private readonly int total;
+    private int current;
+    private int lastPercent = -1;
     
-    public static void DrawProgressBar(int progress, int total, int barSize = 50)
+    public ProgressBar(int total)
     {
-        double pct = (double)progress / total;
-        int filled = (int)(pct * barSize);
+        this.total = total;
+    }
+
+    public void Report(int stepIncrement)
+    {
+        current += stepIncrement;
+
+        int percent = (int)((double)current / total * 100);
+        if (percent > 100) percent = 100;
+
+        // Only update if value changed
+        if (percent != lastPercent)
+        {
+            lastPercent = percent;
+            DrawBar(percent);
+        }
+    }
+
+    private void DrawBar(int percent, int barSize = 50)
+    {
+        int filled = (int)(percent / 100.0 * barSize);
         string bar = new string('#', filled) + new string('-', barSize - filled);
 
-        Console.CursorLeft = 0; // overwrite same line
-        Console.Write($"[{bar}] {pct:P0}");
+        Console.CursorLeft = 0;
+        Console.Write($"[{bar}] {percent,3}%");
+    }
+
+    public void Finish()
+    {
+        DrawBar(100);
+        Console.WriteLine(); // push to next line cleanly
     }
 }

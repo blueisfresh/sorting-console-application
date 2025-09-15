@@ -4,46 +4,61 @@ public class QuickSort : ISortAlgorithm
 {
     public string Name => "QuickSort";
 
-    public void Sort(int[] itemsArray)
+    private int _stepCounter = 0;
+
+    private void MaybeReport(IProgress<int>? progress)
+    {
+        _stepCounter++;
+        if (_stepCounter % 500 == 0)
+            progress?.Report(500);
+    }
+
+    public void Sort(int[] itemsArray, IProgress<int>? progress = null)
     {
         if (itemsArray.Length <= 2)
             ShortSort(itemsArray);
         else
-            QuickSortHelp(itemsArray, 0, itemsArray.Length - 1);
+            QuickSortHelp(itemsArray, 0, itemsArray.Length - 1, progress);
     }
 
-    public void ShortSort(int[] arr)
+    private void ShortSort(int[] arr)
     {
-        // nothing to do for empty or single-element arrays
         if (arr.Length < 2) return;
-
-        // swap if out of order
         if (arr[0] > arr[1])
         {
-            int temp = arr[0];
+            int tmp = arr[0];
             arr[0] = arr[1];
-            arr[1] = temp;
+            arr[1] = tmp;
         }
     }
 
-    public void QuickSortHelp(int[] arr, int left, int right)
+    private void QuickSortHelp(int[] arr, int left, int right, IProgress<int>? progress)
     {
         if (left < right)
         {
-            int pivotIndex = Partition(arr, left, right);
+            int pivotIndex = Partition(arr, left, right, progress);
 
-            QuickSortHelp(arr, left, pivotIndex);
-            QuickSortHelp(arr, pivotIndex + 1, right);
+            QuickSortHelp(arr, left, pivotIndex, progress);
+            QuickSortHelp(arr, pivotIndex + 1, right, progress);
         }
     }
 
-    private int Partition(int[] arr, int left, int right)
+    private int Partition(int[] arr, int left, int right, IProgress<int>? progress)
     {
         int pivot = arr[(left + right) / 2];
         while (true)
         {
-            while (arr[left] < pivot) left++;
-            while (arr[right] > pivot) right--;
+            while (arr[left] < pivot)
+            {
+                left++;
+                MaybeReport(progress);
+            }
+
+            while (arr[right] > pivot)
+            {
+                right--;
+                MaybeReport(progress);
+            }
 
             if (left >= right) return right;
 
@@ -54,6 +69,7 @@ public class QuickSort : ISortAlgorithm
 
             left++;
             right--;
+            MaybeReport(progress);
         }
     }
 }
